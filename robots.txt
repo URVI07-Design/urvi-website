@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://urvidesigns.co.in/sitemap.xml
