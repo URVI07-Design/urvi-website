@@ -15,7 +15,9 @@
   let lenis = null;
   if (motion) {
     gsap.registerPlugin(ScrollTrigger, window.SplitText);
-    if (window.Lenis) {
+    // Smooth scrolling only for mouse/trackpad. On phones (iPhone Safari especially) it
+    // interferes with the scroll-driven hero, and touch scrolling is already smooth.
+    if (window.Lenis && fine) {
       lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1 });
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(t => lenis.raf(t * 1000));
