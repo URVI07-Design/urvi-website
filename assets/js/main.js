@@ -227,24 +227,48 @@
   }
 
   /* ---------- Floating image previews (services, portfolio list) ---------- */
-  function follower(list, rowSel, box) {
+  // anchor(row, box) may return {x, y} to pin the image beside the hovered row
+  // (so it never covers text); otherwise the image trails the pointer.
+  function follower(list, rowSel, box, anchor) {
     if (!list || !box || !fine) return;
     const img = $('img', box);
-    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    let x = 0, y = 0, cx = 0, cy = 0, raf = 0, row = null;
     const loop = () => {
-      cx += (x - cx) * .16; cy += (y - cy) * .16;
-      box.style.transform = `translate(${cx + 28}px, ${cy - box.offsetHeight / 2}px) rotate(${(x - cx) * .03}deg)`;
+      const bw = box.offsetWidth, bh = box.offsetHeight, gap = 36;
+      let pin = anchor && row ? anchor(row, bw, bh) : null;
+      box.classList.toggle('is-hidden', !!(pin && pin.hide));
+      if (pin && pin.hide) pin = { x: cx, y: cy };
+      const tx = pin ? pin.x : (x + gap + bw > innerWidth - 12 ? x - gap - bw : x + gap);
+      const ty = pin ? pin.y : (y - gap - bh < 12 ? y + gap : y - gap - bh);
+      cx += (tx - cx) * .16; cy += (ty - cy) * .16;
+      box.style.transform = `translate(${cx}px, ${cy}px) rotate(${(tx - cx) * .02}deg)`;
       raf = requestAnimationFrame(loop);
     };
     list.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; });
     list.addEventListener('pointerover', e => {
-      const row = e.target.closest(rowSel); if (!row) return;
+      row = e.target.closest(rowSel); if (!row) return;
       if (img.getAttribute('src') !== row.dataset.preview) img.src = row.dataset.preview;
       box.classList.add('is-on');
-      if (!raf) { cx = x = e.clientX; cy = y = e.clientY; loop(); }
+      if (!raf) {
+        x = e.clientX; y = e.clientY;
+        const pin = anchor ? anchor(row, box.offsetWidth, box.offsetHeight) : null;
+        cx = pin && !pin.hide ? pin.x : x; cy = pin && !pin.hide ? pin.y : y;
+        loop();
+      }
     });
-    list.addEventListener('pointerleave', () => { box.classList.remove('is-on'); cancelAnimationFrame(raf); raf = 0; });
+    list.addEventListener('pointerleave', () => { box.classList.remove('is-on'); cancelAnimationFrame(raf); raf = 0; row = null; });
   }
+
+  // Services: place the photo in the empty space between the name and the description
+  const serviceAnchor = (row, bw, bh) => {
+    const nameRight = Math.max(...$$('.svc__name').map(n => n.getBoundingClientRect().right));
+    const text = $('.svc__text', row).getBoundingClientRect();
+    const r = row.getBoundingClientRect();
+    const xMax = text.left - bw - 32;
+    if (xMax < nameRight + 24) return { hide: true };   // no free space on this screen width
+    const yMid = r.top + r.height / 2 - bh / 2;
+    return { x: Math.max(nameRight + 24, xMax - 40), y: Math.min(Math.max(yMid, 12), innerHeight - bh - 12) };
+  };
 
   /* ---------- Portfolio: filters, grid/list, hover slideshows ---------- */
   function portfolio() {
@@ -323,7 +347,7 @@
     lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
   }
 
-  if (page === 'home') { homeHero(); homeRail(); follower($('[data-services]'), '.svc', $('[data-svc-preview]')); }
+  if (page === 'home') { homeHero(); homeRail(); follower($('[data-services]'), '.svc', $('[data-svc-preview]'), serviceAnchor); }
   if (page === 'portfolio') portfolio();
   if (page === 'project') project();
   if (motion) {

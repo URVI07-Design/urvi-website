@@ -265,21 +265,22 @@ body.menu-open .hdr::before, body.menu-open .hdr__cta { opacity: 0; visibility: 
 .services__head { display: grid; gap: 1.5rem; margin-bottom: clamp(3rem, 6vw, 5rem); max-width: 1100px; }
 .services__list { border-bottom: 1px solid var(--line); }
 .svc {
-  display: grid; grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 26rem); align-items: baseline; gap: var(--gap);
-  padding-block: clamp(1.5rem, 3vw, 2.4rem); border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 24rem); align-items: baseline; gap: var(--gap);
+  padding-block: clamp(1.25rem, 2.2vw, 1.9rem); border-top: 1px solid var(--line);
   transition: color .4s;
 }
 .svc__no { font: 600 1rem var(--label); color: var(--accent); letter-spacing: .06em; }
-.svc__name { font: 300 clamp(2.4rem, 6.4vw, 6.4rem)/1 var(--display); letter-spacing: -.02em; transition: translate .6s var(--ease), color .4s; }
-.svc__text { color: var(--muted); }
-.services__list:hover .svc { color: color-mix(in srgb, var(--fg) 40%, transparent); }
+.svc__name { justify-self: start; font: 300 clamp(2rem, 3.6vw, 3.6rem)/1.05 var(--display); letter-spacing: -.015em; transition: translate .6s var(--ease), color .4s; }
+.svc__text { color: var(--muted); max-width: 36ch; }
+.services__list:hover .svc { color: color-mix(in srgb, var(--fg) 62%, transparent); }
 .services__list .svc:hover { color: var(--fg); }
-.svc:hover .svc__name { translate: clamp(.5rem, 2vw, 2rem) 0; color: var(--accent); }
+.svc:hover .svc__name { translate: clamp(.25rem, 1vw, 1rem) 0; color: var(--accent); }
 .services__preview {
-  position: fixed; left: 0; top: 0; z-index: 30; width: clamp(220px, 20vw, 320px); aspect-ratio: 4 / 5;
+  position: fixed; left: 0; top: 0; z-index: 30; width: clamp(200px, 17vw, 280px); aspect-ratio: 3 / 2;
   pointer-events: none; overflow: hidden; opacity: 0; scale: .85; transition: opacity .35s, scale .5s var(--ease);
 }
 .services__preview.is-on { opacity: 1; scale: 1; }
+.services__preview.is-hidden { opacity: 0; }
 .services__preview img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Quote ---------- */
