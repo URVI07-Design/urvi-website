@@ -158,14 +158,13 @@
     const caption = $('[data-hero-caption]');
     root.classList.add('hero-ready');
 
+    // The letter shapes inside the SVG mask are placed once and never animated:
+    // Safari (iPhone) does not repaint a masked layer when shapes inside the mask
+    // move. The zoom is a CSS transform on the whole SVG, which every browser handles.
     const FX = 688, FY = 190;            // zoom focus: inside the stem of the "I"
     const st = { k: 1 };
     let s = 1, Fx = 0, Fy = 0;
-    const apply = () => {
-      const t = `translate(${Fx} ${Fy}) scale(${s * st.k}) translate(${-FX} ${-FY})`;
-      letters.setAttribute('transform', t);
-      solid.setAttribute('transform', t);
-    };
+    const apply = () => { svg.style.transform = `scale(${st.k})`; };
     const layout = () => {
       const W = stage.clientWidth, H = stage.clientHeight;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -173,6 +172,10 @@
       s = Math.min((W * 0.8) / 812, (H * 0.42) / 379);
       const x0 = (W - 812 * s) / 2, y0 = (H - 379 * s) / 2 - H * 0.05;
       Fx = x0 + FX * s; Fy = y0 + FY * s;
+      const t = `translate(${Fx} ${Fy}) scale(${s}) translate(${-FX} ${-FY})`;
+      letters.setAttribute('transform', t);
+      solid.setAttribute('transform', t);
+      svg.style.transformOrigin = `${Fx}px ${Fy}px`;
       stage.style.setProperty('--tag-top', `${y0 + 379 * s + Math.max(16, 34 * s)}px`);
       apply();
     };
@@ -180,8 +183,11 @@
     addEventListener('resize', layout);
     gsap.set(caption, { autoAlpha: 0, y: 40 });
 
-    // Intro: letters rise into place
-    gsap.from([...solid.children, ...letters.children], { y: 160, opacity: 0, duration: 1.5, stagger: .07, ease: 'expo.out', delay: .1 });
+    // Intro: the orange letters rise into place (they sit outside the mask). The photo
+    // fades in underneath once they have landed, so it never peeks through early.
+    const photoWrap = photo.closest('.hero__photo');
+    gsap.from(solid.children, { y: 160, opacity: 0, duration: 1.5, stagger: .07, ease: 'expo.out', delay: .1 });
+    gsap.fromTo(photoWrap, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, delay: 1.4 });
     gsap.from(fade, { opacity: 0, y: 24, duration: 1.2, stagger: .12, ease: 'expo.out', delay: .7 });
 
     const tl = gsap.timeline({
