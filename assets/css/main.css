@@ -490,8 +490,7 @@ body.menu-open .hdr::before, body.menu-open .hdr__cta { opacity: 0; visibility: 
   .hdr__logo .logo { width: 72px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-}
+/* Owner's decision (Dec 2026): every visitor gets the same animations, including
+   devices with "Reduce Motion" switched on. The still layout remains as the
+   fallback when JavaScript is unavailable. */
 @media print { .hdr, .menu, .cursor, .map, .form, .lb { display: none !important; } }
